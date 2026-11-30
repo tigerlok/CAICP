@@ -1,0 +1,70 @@
+/* 图片版讲义：1080 × 1440（3:4） */
+:root {
+  --paper: #faf6ec; --ink: #1f2a44; --soft: #5b6478; --line: #d9d2bd; --red: #d9482b; --teal: #1e7f78;
+  --serif: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+  --sans: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #d8d4c8; font-family: var(--sans); color: var(--ink); }
+.hint { font-size: 15px; padding: 12px 20px; margin: 0; }
+#cards { display: flex; flex-wrap: wrap; gap: 24px; padding: 20px; }
+.card { width: 1080px; height: 1440px; background: var(--paper); padding: 64px 76px 56px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 18px; background: var(--ink); }
+.card header { display: flex; justify-content: space-between; font-size: 26px; font-weight: 700; letter-spacing: .06em; color: var(--soft); padding-bottom: 22px; border-bottom: 4px solid var(--ink); }
+.card h2 { font-family: var(--serif); font-size: 76px; line-height: 1.2; margin: 52px 0 0; }
+.card .body { flex: 1; display: flex; flex-direction: column; padding-top: 40px; font-size: 40px; line-height: 1.65; min-height: 0; }
+.card footer { font-size: 24px; line-height: 1.7; color: var(--soft); border-top: 2px solid var(--line); padding-top: 18px; }
+.card p { margin: 0; }
+.card b { font-weight: 700; }
+.fig svg { width: 100%; height: auto; display: block; }
+.fig text { font-family: var(--sans); }
+
+/* 封面 */
+.dayno { font-size: 40px; font-weight: 700; color: var(--red); letter-spacing: .1em; margin-top: 30px; display: flex; gap: 26px; align-items: baseline; }
+.dayno i { font-style: normal; font-size: 30px; color: var(--soft); letter-spacing: .04em; font-weight: 500; }
+.c-cover h1 { font-family: var(--serif); font-size: 104px; line-height: 1.22; margin: 20px 0 0; }
+.c-cover h1 em { font-style: normal; color: var(--red); font-size: 84px; }
+.c-cover .fig { margin: 56px -16px 0; }
+.c-cover .hook { font-family: var(--serif); font-size: 44px; line-height: 1.6; margin-top: auto; padding: 0 0 36px; }
+.c-cover .plan { font-size: 28px; color: var(--soft); padding-bottom: 26px; letter-spacing: .04em; }
+
+/* 定义 */
+.def { margin: 0; padding-left: 1.25em; }
+.def li { margin-bottom: 26px; padding-left: .2em; }
+.def li::marker { font-family: var(--serif); font-weight: 700; color: var(--red); }
+.def b { color: var(--red); }
+.c-def .fig { margin: auto -16px 20px; }
+
+/* 例题 */
+.c-ex section { padding-bottom: 34px; }
+.c-ex section + section { border-top: 2px dashed var(--line); padding-top: 34px; }
+.c-ex .q { font-weight: 500; }
+.c-ex .q b { color: var(--red); margin-right: .6em; font-family: var(--serif); }
+.c-ex ol { margin: 16px 0 12px; padding-left: 1.3em; color: var(--soft); font-size: 37px; }
+.c-ex ol li { margin-bottom: 6px; }
+.c-ex .ans { font-weight: 700; color: var(--teal); }
+
+/* 典型错误 */
+.c-pit .body > div { padding: 30px 0 34px; }
+.c-pit .body > div + div { border-top: 2px solid var(--line); }
+.c-pit span, .answers span { display: block; font-size: 28px; font-weight: 700; letter-spacing: .12em; color: var(--soft); margin-bottom: 8px; }
+.c-pit .bad p { font-family: var(--serif); font-size: 52px; line-height: 1.5; color: var(--red); }
+.c-pit .good p { font-family: var(--serif); font-size: 48px; line-height: 1.5; color: var(--teal); font-weight: 700; }
+.c-pit .good span { color: var(--teal); } .c-pit .bad span { color: var(--red); }
+
+/* AI */
+.c-ai h3 { font-family: var(--serif); font-size: 56px; line-height: 1.35; margin: 0 0 30px; color: var(--teal); }
+.c-ai .body p { margin-bottom: 30px; }
+.c-ai b { color: var(--teal); }
+
+/* 练一练 */
+.qs { margin: 0; padding-left: 1.3em; }
+.qs li { margin-bottom: 60px; padding-left: .2em; }
+.qs li::marker { font-family: var(--serif); font-weight: 700; color: var(--red); }
+.answers { margin-top: auto; border-top: 2px dashed var(--line); padding: 22px 0 20px; font-size: 27px; line-height: 1.6; color: var(--soft); columns: 2; column-gap: 40px; }
+.answers span { column-span: all; }
+.c-ai .fig { margin: auto -16px 24px; }
+.c-pit .body { justify-content: center; }
+.c-pit .bad p::before { content: "✗ "; }
+.c-pit .good p::before { content: "✓ "; }
+.c-cover h1.long { font-size: 88px; }
