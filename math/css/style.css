@@ -138,6 +138,30 @@ b { font-weight: 700; }
 .outline li { display: grid; grid-template-columns: 4.4em 1fr; gap: 8px; padding: 6px 0; font-size: .92rem; }
 .outline li span { font-weight: 700; color: var(--soft); }
 
+/* 错题本 */
+.rule { font-size: .92rem; color: var(--soft); margin: 4px 0 12px; }
+.rule b { color: var(--ink); }
+.wbtns { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
+.wcard { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 22px; margin-bottom: 12px; }
+.wcard.due { border-color: var(--red); }
+.wtop { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.wtop > div:first-child { flex: 1; min-width: 260px; }
+.wkp { font-family: var(--serif); font-weight: 700; font-size: 1.12rem; }
+.wmis { font-size: .9rem; color: var(--soft); }
+.wmeta { display: flex; flex-direction: column; font-size: .88rem; color: var(--soft); min-width: 8.5em; }
+.wmeta b { color: var(--ink); }
+.wact { display: flex; gap: 10px; }
+.btn.ghost.strong { border-color: var(--ink); }
+.worig { margin-top: 14px; border-top: 1px dashed var(--line); }
+.oq { padding: 14px 0 6px; }
+.oq + .oq { border-top: 1px dashed var(--line); }
+.odate { font-size: .78rem; font-weight: 700; letter-spacing: .06em; color: var(--red); }
+.ostem { font-size: 1.14rem; font-weight: 500; margin: 4px 0 8px; }
+.oopts { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; color: var(--soft); }
+.oq p { margin: 4px 0; }
+.oq .lab { display: inline-block; min-width: 5.6em; font-size: .84rem; color: var(--soft); }
+.oq .bad { color: var(--red); font-weight: 700; } .oq .good { color: var(--teal); font-weight: 700; }
+
 /* 表格类页面 */
 .pad { padding: 4px 2px; }
 .lead.pad { margin-bottom: 14px; }

@@ -70,7 +70,9 @@ with sync_playwright() as p:
             shot(page, 'day%d-teach-open' % d)
             page.locator('#toPractice').click()
             c = answer(page, 'day%d' % d if d in (1, 2, 3) else None); print('第', d, '天 练习', c, '题'); page.locator('#done').click()
-            if page.locator('#fin').count(): page.locator('#fin').click()
+            if page.locator('#fin').count():
+                if d == 1: shot(page, 'day1-redo-empty')
+                page.locator('#fin').click()
             else:
                 c = answer(page); print('第', d, '天 错题', c, '题'); page.locator('#done').click()
         elif page.locator('#start').count():  # 周测
@@ -85,6 +87,17 @@ with sync_playwright() as p:
     shot(page, 'home-after')
     for v in ('wrong', 'summary', 'backup'):
         page.locator('.tool[data-go="%s"]' % v).click(); shot(page, v)
+        if v == 'wrong':
+            assert page.locator('.wcard').count() > 0, '错题本是空的'
+            page.locator('[data-open]').first.click()
+            assert page.locator('.oq').count() > 0, '看不到原题'
+            for i in range(min(4, page.locator('[data-open]').count())): 
+                if i: page.locator('[data-open]').nth(i).click()
+            shot(page, 'wrong-open')
+            page.locator('.wact [data-run]').first.click()
+            c = answer(page); print('单类重做', c, '题'); page.locator('#done').click()
+            page.locator('[data-run="all"]').click()
+            c = answer(page, 'early'); print('全部提前练', c, '题'); page.locator('#done').click()
         if v == 'backup':
             page.locator('#exp').click()
             txt = page.locator('#imp').input_value()
@@ -95,8 +108,8 @@ with sync_playwright() as p:
     # 模拟过了一天：到期错题应当出现
     page.goto(URL + '?today=2099-01-01')
     page.locator('.tool[data-go="wrong"]').click(); shot(page, 'wrong-due')
-    if page.locator('#runDue').count():
-        page.locator('#runDue').click(); c = answer(page); print('到期错题重做', c, '题'); shot(page, 'wrong-result')
+    if page.locator('[data-run="due"]').count():
+        page.locator('[data-run="due"]').click(); c = answer(page); print('到期错题重做', c, '题'); shot(page, 'wrong-result')
     b.close()
 
 print('脚本报错：', errors if errors else '无')
