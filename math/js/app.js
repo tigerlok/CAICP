@@ -65,6 +65,13 @@
       if (q.type === 'judge') return q.answer ? '对' : '错';
       return f(q.answer) + (q.unit ? ' ' + q.unit : '');
     }
+    function mineText(q) {
+      if (q.type === 'choice') return q.opts[sel].t;
+      if (q.type === 'multi') return q.opts.filter(function (o, k) { return sel.indexOf(k) >= 0; }).map(function (o) { return o.t; }).join('、');
+      if (q.type === 'judge') return sel ? '对' : '错';
+      if (q.type === 'numberline') return f(sel);
+      return input.replace(/-/g, '−') + (q.unit ? ' ' + q.unit : '');
+    }
     function judge(q) {
       if (q.type === 'choice') { var o = q.opts[sel]; return { ok: !!o.ok, mis: o.mis }; }
       if (q.type === 'multi') {
@@ -132,6 +139,7 @@
         h += '<p>' + esc(q.explain) + '</p>';
         if (r.out && r.out.graduated) h += '<p class="grad">这道错题已经连续做对三次，从错题本移出。</p>';
         else if (r.out && r.out.next && !r.ok) h += '<p class="note">已记入错题本，' + shortDate(r.out.next) + ' 换一组数再做。</p>';
+        else if (r.out && r.out.early) h += '<p class="note">提前练习做对了。这类题要到 ' + shortDate(r.out.next) + ' 再做对，才计入"连对三次"。</p>';
         else if (r.out && r.out.next) h += '<p class="note">做对了，下一次在 ' + shortDate(r.out.next) + '。</p>';
         h += '</div><div class="qfoot"><button class="btn primary" id="next">' + (i + 1 < qs.length ? '下一题' : '看结果') + '</button></div>';
       }
@@ -167,7 +175,9 @@
       if (answered) return;
       if (t.id === 'submit') {
         if (!ready(q)) return;
-        var r = judge(q); r.q = q; r.out = S.record(q, r.ok, r.mis, src);
+        var r = judge(q); r.q = q;
+        var snap = r.ok ? null : { stem: q.stem, opts: q.opts ? q.opts.map(function (o) { return o.t; }) : null, mine: mineText(q), right: correctText(q), explain: q.explain };
+        r.out = S.record(q, r.ok, r.mis, typeof src === 'function' ? src(q) : src, snap);
         results.push(r); answered = true; draw(); return;
       }
       if (t.dataset.opt != null) {
@@ -331,7 +341,12 @@
     else if (step === 'practice') Quiz(stage, practiceSet(L.day, 10), 'practice', nextStep, { doneLabel: '去做错题' });
     else if (step === 'redo') {
       var rd = redoSet(6);
-      if (!rd.length) { stage.innerHTML = '<div class="result"><p class="lead">今天没有到期的错题。</p><div class="qfoot"><button class="btn primary" id="fin">完成今天</button></div></div>'; $('#fin', stage).onclick = finishDay; }
+      if (!rd.length) {
+        var nw = S.wrongList().length;
+        stage.innerHTML = '<div class="result"><p class="lead">今天没有到期的错题。' + (nw ? '错题本里现有 ' + nw + ' 类题，最早的明天到期。想现在看原题或提前练，可以去错题本。' : '') + '</p><div class="qfoot">' + (nw ? '<button class="btn" id="toWrong">去错题本</button>　' : '') + '<button class="btn primary" id="fin">完成今天</button></div></div>';
+        $('#fin', stage).onclick = finishDay;
+        if (nw) $('#toWrong', stage).onclick = function () { S.markDone(L.day); go({ name: 'wrong' }); };
+      }
       else Quiz(stage, rd, 'redo', finishDay, { doneLabel: '完成今天' });
     }
   }
@@ -357,21 +372,43 @@
 
   function wrongView() {
     var list = S.wrongList(), t = S.today(), due = list.filter(function (w) { return w.due <= t; }), h = '';
-    h += '<header class="bar"><button class="back" data-go="home">返回</button><div class="bt"><span>错题本</span>换一组数重做，连续做对三次才移出</div></header><main id="stage">';
-    if (view.run) { h += '</main>'; root.innerHTML = h; Quiz($('#stage'), redoSet(20), 'redo', function () { go({ name: 'wrong' }); }, { doneLabel: '回到错题本' }); return; }
-    if (!list.length) h += '<div class="result"><p class="lead">错题本现在是空的。做错的题会自动记到这里。</p></div>';
+    h += '<header class="bar"><button class="back" data-go="' + (view.run ? 'wrong' : 'home') + '">返回</button><div class="bt"><span>错题本</span>看原题，换一组数重做</div></header><main id="stage">';
+    if (view.run) {
+      var ids = view.run === 'due' ? due.map(function (w) { return w.id; }) : (view.run === 'all' ? list.map(function (w) { return w.id; }) : [view.run]);
+      var qs = makeMany(C.shuffle(ids).slice(0, 20).map(function (id) { return TPL[id]; }).filter(Boolean));
+      h += '</main>'; root.innerHTML = h;
+      /* 到期的算"重做"（计入连对），没到期的算"提前练"（不计入） */
+      Quiz($('#stage'), qs, function (q) { var w = S.data().wrong[q.tpl]; return w && w.due <= S.today() ? 'redo' : 'extra'; }, function () { go({ name: 'wrong' }); }, { doneLabel: '回到错题本' });
+      return;
+    }
+    if (!list.length) h += '<div class="result"><p class="lead">错题本现在是空的。做错的题会连同原题自动记到这里。</p></div>';
     else {
-      h += '<div class="pad"><p class="lead">共 ' + list.length + ' 道，今天到期 ' + due.length + ' 道。规则：做错后 1 天回来，做对一次隔 3 天，再做对隔 7 天，第三次做对移出；中途再错，从头来。</p>';
-      if (due.length) h += '<p><button class="btn primary" id="runDue">现在做到期的 ' + due.length + ' 道</button></p>';
-      h += '<table class="tb"><thead><tr><th>知识点</th><th>最近一次的错因</th><th>已连对</th><th>下次</th></tr></thead><tbody>';
-      list.forEach(function (w) {
-        h += '<tr><td>' + esc(w.kp) + '</td><td>' + esc(C.misLabel(w.last)) + '</td><td>' + w.streak + ' / 3</td><td>' + (w.due <= t ? '<b class="hotc">今天</b>' : shortDate(w.due)) + '</td></tr>';
+      h += '<div class="pad"><p class="lead">共 ' + list.length + ' 类题，今天到期 ' + due.length + ' 类。</p>';
+      h += '<p class="rule">每一类都可以点开看当时做错的原题，也可以随时换一组数重做。<b>计入"连对三次"的只有到期那天的重做</b>：做错后 1 天到期，做对一次隔 3 天，再做对隔 7 天，第三次做对移出；中途再错，从头来。没到期时提前练，做对不计数，做错会重新计时。</p><p class="wbtns">';
+      if (due.length) h += '<button class="btn primary" data-run="due">做今天到期的 ' + due.length + ' 类</button>';
+      h += '<button class="btn' + (due.length ? '' : ' primary') + '" data-run="all">全部练一遍（' + Math.min(list.length, 20) + ' 题）</button></p>';
+      list.forEach(function (w, k) {
+        var isDue = w.due <= t;
+        h += '<section class="wcard' + (isDue ? ' due' : '') + '"><div class="wtop"><div><div class="wkp">' + esc(w.kp) + '</div><div class="wmis">错因：' + esc(C.misLabel(w.last)) + '</div></div>';
+        h += '<div class="wmeta"><span>已连对 <b>' + w.streak + ' / 3</b></span><span>' + (isDue ? '<b class="hotc">今天到期</b>' : shortDate(w.due) + ' 到期') + '</span></div>';
+        h += '<div class="wact"><button class="btn ghost" data-open="' + k + '">看原题</button><button class="btn ghost strong" data-run="' + esc(w.id) + '">换一组数重做</button></div></div>';
+        h += '<div class="worig" id="worig' + k + '" hidden>';
+        if (!w.items.length) h += '<p class="tip">这一类是在更新之前记下的，当时没有保存原题。点"换一组数重做"可以练同一类题；以后做错的题都会保存原题。</p>';
+        w.items.slice().reverse().forEach(function (it) {
+          h += '<div class="oq"><div class="odate">' + shortDate(it.d) + ' 做错</div><p class="ostem">' + esc(it.stem) + '</p>';
+          if (it.opts) h += '<ul class="oopts">' + it.opts.map(function (o, n) { return '<li>' + String.fromCharCode(65 + n) + '. ' + esc(o) + '</li>'; }).join('') + '</ul>';
+          h += '<p><b class="lab">当时的答案</b><span class="bad">' + esc(it.mine) + '</span></p><p><b class="lab">正确答案</b><span class="good">' + esc(it.right) + '</span></p><p><b class="lab">错因</b>' + esc(C.misLabel(it.mis)) + '</p><p><b class="lab">解析</b>' + esc(it.explain) + '</p></div>';
+        });
+        h += '</div></section>';
       });
-      h += '</tbody></table></div>';
+      h += '</div>';
     }
     h += '</main>';
     root.innerHTML = h;
-    var b = $('#runDue'); if (b) b.onclick = function () { go({ name: 'wrong', run: true }); };
+    $all('[data-run]').forEach(function (b) { b.onclick = function () { go({ name: 'wrong', run: b.dataset.run }); }; });
+    $all('[data-open]').forEach(function (b) {
+      b.onclick = function () { var el = $('#worig' + b.dataset.open); el.hidden = !el.hidden; b.textContent = el.hidden ? '看原题' : '收起原题'; };
+    });
   }
 
   function summaryView() {

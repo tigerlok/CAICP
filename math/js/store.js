@@ -41,7 +41,7 @@
     data: function () { return load(); },
 
     /* 记一次作答。src：practice 练习 / review 回放 / redo 错题重做 / test 周测 / extra 额外练习 */
-    record: function (q, ok, mis, src) {
+    record: function (q, ok, mis, src, snap) {
       var d = load(), t = today();
       d.attempts.push({ d: t, tpl: q.tpl, kp: q.kp, ok: ok ? 1 : 0, mis: ok ? '' : (mis || 'calc'), src: src });
       if (d.attempts.length > 6000) d.attempts = d.attempts.slice(-5000);
@@ -51,11 +51,16 @@
         w.streak = 0; w.due = addDays(t, 1); w.last = mis || 'calc';
         w.mis[w.last] = (w.mis[w.last] || 0) + 1;
         out.next = w.due;
+        if (snap) {            /* 存下原题：题干、选项、孩子的答案、正确答案、解析；每类题留最近 5 道 */
+          snap.d = t; snap.mis = w.last;
+          w.items = (w.items || []).concat([snap]).slice(-5);
+        }
       } else if (w && src === 'redo' && w.due <= t) {
         w.streak += 1;
         if (w.streak >= 3) { delete d.wrong[q.tpl]; d.graduated = (d.graduated || 0) + 1; out.graduated = true; }
         else { w.due = addDays(t, GAPS[w.streak - 1]); out.next = w.due; }
       }
+      else if (w) { out.early = true; out.next = w.due; }   /* 没到期就做对：不计入连对 */
       save();
       return out;
     },
@@ -70,7 +75,7 @@
       var d = load();
       return Object.keys(d.wrong).map(function (id) {
         var w = d.wrong[id];
-        return { id: id, kp: w.kp, due: w.due, streak: w.streak, last: w.last, mis: w.mis, added: w.added };
+        return { id: id, kp: w.kp, due: w.due, streak: w.streak, last: w.last, mis: w.mis, added: w.added, items: w.items || [] };
       }).sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
     },
 
