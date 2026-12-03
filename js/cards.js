@@ -39,6 +39,6 @@
   }
 
   var m = /[?&]day=(\d+)/.exec(location.search), only = m ? +m[1] : null, html = '';
-  C.lessons.forEach(function (L) { if (L.kind === 'lesson' && (!only || only === L.day)) html += build(L); });
+  C.lessons.forEach(function (L) { if (L.kind === 'lesson' && L.cardQuiz && (!only || only === L.day)) html += build(L); });
   document.getElementById('cards').innerHTML = html;
 })();

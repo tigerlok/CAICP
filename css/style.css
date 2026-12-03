@@ -1,4 +1,4 @@
-/* CAICP 数学 · 平板横屏优先 */
+/* CAICP 备考 · 平板横屏优先 */
 :root {
   --paper: #faf6ec; --card: #fffdf7; --ink: #1f2a44; --soft: #5b6478; --line: #e2dccb;
   --red: #d9482b; --teal: #1e7f78; --gold: #c98a12; --blue: #3d5a80;
@@ -175,11 +175,61 @@ b { font-weight: 700; }
 .cols h3 { margin-top: 18px; }
 textarea { width: 100%; font: inherit; font-size: .8rem; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; }
 
+/* 首页：今天的四件事 */
+.today { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.mcard { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 250px; }
+.mcard.done { background: var(--okbg); border-color: #b9d9d3; }
+.mh { display: flex; align-items: baseline; gap: 10px; }
+.mh i { font-style: normal; font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: var(--red); line-height: 1; }
+.mcard.done .mh i { color: var(--teal); }
+.mh b { font-family: var(--serif); font-size: 1.18rem; }
+.mh em { font-style: normal; font-size: .8rem; color: var(--soft); margin-left: auto; white-space: nowrap; }
+.mt { font-size: 1.02rem; font-weight: 500; line-height: 1.5; }
+.ms { font-size: .82rem; color: var(--soft); margin-bottom: auto; }
+.mcard .btn { margin-top: 8px; padding: 8px 14px; }
+.more { background: none; border: 0; color: var(--soft); font-size: .84rem; text-decoration: underline; padding: 6px 0 0; min-height: 36px; }
+.tools { grid-template-columns: repeat(4, 1fr); }
+.day.next { border-color: var(--ink); border-width: 2px; }
+.day.next .ds { color: var(--red); font-weight: 700; }
+
+/* 材料、代码、长选项 */
+.material { background: #f3eede; border-left: 5px solid var(--gold); border-radius: 10px; padding: 12px 18px; margin-bottom: 16px; font-size: 1.08rem; line-height: 1.8; }
+.material p { margin: 4px 0; }
+.code { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", Menlo, "Noto Sans Mono CJK SC", monospace; background: #1f2a44; color: #f4f1e8; border-radius: 12px; padding: 14px 20px; margin: 0 0 18px; font-size: 1.12rem; line-height: 1.65; white-space: pre; overflow-x: auto; }
+.code.out { background: #fff; color: var(--ink); border: 1.5px solid var(--line); margin-top: 12px; }
+.notes code, .cmp code, .mono { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; }
+.notes code { background: #f3eede; border-radius: 5px; padding: 1px 6px; font-size: .95em; }
+.opts.long { grid-template-columns: 1fr; }
+.opts.long .opt { font-size: 1.06rem; line-height: 1.6; }
+.opts.mono .opt span:last-child { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; }
+.qmulti { color: var(--red); font-weight: 700; }
+.wtag { display: inline-block; font-family: var(--sans); font-size: .74rem; font-weight: 700; color: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 0 7px; margin-right: 8px; vertical-align: middle; }
+.oq .material { font-size: .98rem; margin: 6px 0; }
+.oq .code { font-size: 1rem; margin: 6px 0 10px; }
+
+/* 对照表、行程编码演示、上机 */
+.figbox { padding: 12px 14px; }
+.cmp { width: 100%; border-collapse: collapse; font-size: .94rem; }
+.cmp th, .cmp td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp thead th { font-size: .8rem; color: var(--soft); }
+.cmp tbody th { font-family: var(--serif); white-space: nowrap; color: var(--red); }
+.cmp tr:last-child th, .cmp tr:last-child td { border-bottom: 0; }
+.cells { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 10px 0 6px; }
+.cell { aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 6px; background: #fff; padding: 0; min-height: 34px; }
+.cell.on { background: var(--ink); }
+.labhead { margin-bottom: 14px; }
+.labitem { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 18px 24px; margin-bottom: 14px; }
+.labitem h3 { font-size: 1.05rem; color: var(--red); margin-bottom: 10px; }
+.labitem .code { margin-bottom: 10px; }
+.labitem p { margin: 8px 0; }
+.tip.pad { margin-top: 16px; }
+
 @media (max-width: 900px) {
+  .today, .tools { grid-template-columns: 1fr 1fr; }
   html { font-size: 16px; }
   #app { padding: 14px 14px 30px; }
   .days { grid-template-columns: 1fr 1fr; }
-  .tools, .teach, .cols { grid-template-columns: 1fr; }
+  .teach, .cols { grid-template-columns: 1fr; }
   .opts, .opts.short { grid-template-columns: 1fr 1fr; }
   .numrow { flex-direction: column; }
   .steps em { display: none; }

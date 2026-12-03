@@ -1,4 +1,8 @@
-/* 记录与集错。数据只存在这台设备的浏览器里，不上传。 */
+/* 记录与集错。数据只存在这台设备的浏览器里，不上传。
+ * 存储的键名和格式沿用最早的数学版（caicp-math-v1，v:1），四个模块共用；只往上加字段，不改旧字段：
+ *   done[课的编号]  数学旧课的编号是 1—5（数字），新课是 'ai-1' 这样的字符串
+ *   daily           最近一次做完"回放与错题"的日期
+ *   tests           周测成绩 [{d, n, ok}] */
 (function (g) {
   'use strict';
   var C = g.CAICP, KEY = 'caicp-math-v1';
@@ -13,6 +17,9 @@
       mem = raw ? JSON.parse(raw) : blank();
     } catch (e) { mem = blank(); }
     if (!mem || mem.v !== 1) mem = blank();
+    if (!Array.isArray(mem.attempts)) mem.attempts = [];
+    if (!mem.wrong || typeof mem.wrong !== 'object') mem.wrong = {};
+    if (!mem.done || typeof mem.done !== 'object') mem.done = {};
     return mem;
   }
   function save() {
@@ -79,8 +86,13 @@
       }).sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
     },
 
-    markDone: function (day) { var d = load(); d.done[day] = today(); save(); },
-    isDone: function (day) { return !!load().done[day]; },
+    markDone: function (key) { var d = load(); d.done = d.done || {}; d.done[key] = today(); save(); },
+    isDone: function (key) { return !!(load().done || {})[key]; },
+    doneDate: function (key) { return (load().done || {})[key] || null; },
+    markDaily: function () { load().daily = today(); save(); },
+    dailyDone: function () { return load().daily === today(); },
+    addTest: function (n, ok) { var d = load(); d.tests = (d.tests || []).concat([{ d: today(), n: n, ok: ok }]).slice(-60); save(); },
+    lastTest: function () { var t = load().tests || []; return t.length ? t[t.length - 1] : null; },
 
     /* 最近 n 天按知识点汇总 */
     summary: function (n) {
@@ -110,6 +122,7 @@
     importText: function (txt) {
       var o = JSON.parse(txt);
       if (!o || o.v !== 1 || !Array.isArray(o.attempts) || typeof o.wrong !== 'object') throw new Error('不是本工具的备份');
+      if (!o.done || typeof o.done !== 'object') o.done = {};
       mem = o; save();
     },
     reset: function () { mem = blank(); save(); }

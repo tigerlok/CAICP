@@ -46,8 +46,9 @@
 ## 技术约定
 
 - 纯 HTML/CSS/JS，没有构建步骤，没有外部依赖，普通 `<script>` 引入。
+- 网页在仓库根目录：`index.html`、`js/`（`core.js` 公共部分、`store.js` 记录、`app.js` 界面；`week1.js`、`ct.js`、`ai.js`、`py.js` 是各模块的课）、`css/`。`math/` 里只剩旧地址的跳转页和第 1 周的图片版讲义。
 - 改完题目跑：`node tools/check_questions.js`（每个题目模板随机生成 2000 次做检查）。
-- 改完界面跑：`python3 tools/smoke_test.py`（用无头浏览器把每一天从头点到尾；需要 Python 的 playwright 和它的 chromium）。
+- 改完界面跑：`python3 tools/smoke_test.py`（用无头浏览器把每个模块的每一课从头点到尾，并用一份旧记录检查兼容；需要 Python 的 playwright 和它的 chromium）。
 - 改完讲义内容跑：`python3 tools/render_cards.py`（重新生成发帖图片，并检查文字有没有溢出）。
 - 改动已上线的记录格式时，必须兼容孩子平板里已有的旧记录（`localStorage` 里的 `caicp-math-v1`）。
 
