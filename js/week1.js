@@ -46,7 +46,7 @@
   ];
 
   C.lessons.push({
-    day: 1, kind: 'lesson', pre: true,
+    day: 1, kind: 'lesson', mod: 'ct', tag: '数学', pre: true,
     title: '负数：比 0 还小的数',
     kp: ['负数的意义'],
     hook: '上海冬天的早晨是 3℃，哈尔滨是零下 15℃。"零下 15"怎么用一个数写出来？',
@@ -161,7 +161,7 @@
 
   /* ================= 第 2 天 ================= */
   C.lessons.push({
-    day: 2, kind: 'lesson', pre: true,
+    day: 2, kind: 'lesson', mod: 'ct', tag: '数学', pre: true,
     title: '数轴：给每个数一个位置',
     kp: ['数轴与比大小'],
     hook: '−8 和 −3，哪个大？只看数字，8 比 3 大。可是零下 8℃ 和零下 3℃，哪个更冷？',
@@ -275,7 +275,7 @@
 
   /* ================= 第 3 天 ================= */
   C.lessons.push({
-    day: 3, kind: 'lesson', pre: true,
+    day: 3, kind: 'lesson', mod: 'ct', tag: '数学', pre: true,
     title: '数轴上的距离：隔了几格',
     kp: ['数轴上的距离'],
     hook: '−3 和 4 之间隔了几格？直接算 4 − 3 行不行？',
@@ -393,7 +393,7 @@
 
   /* ================= 第 4 天 ================= */
   C.lessons.push({
-    day: 4, kind: 'lesson',
+    day: 4, kind: 'lesson', mod: 'ct', tag: '数学',
     title: '总数、最大值、最小值',
     kp: ['总数、最大值、最小值'],
     hook: '观鸟小组五天看到的鸟的只数是 12、7、15、9、12。怎样用几个数，把这五天的情况说清楚？',
@@ -525,7 +525,7 @@
 
   /* ================= 第 5 天 ================= */
   C.lessons.push({
-    day: 5, kind: 'lesson',
+    day: 5, kind: 'lesson', mod: 'ct', tag: '数学',
     title: '平均数：移多补少',
     kp: ['平均数'],
     hook: '甲组 4 个人一共认出 36 种鸟，乙组 5 个人一共认出 40 种。哪一组平均每人认出得多？只比总数公平吗？',
@@ -650,16 +650,8 @@
   });
 
   /* ================= 第 6、7 天 ================= */
-  C.lessons.push({
-    day: 6, kind: 'test', title: '周测：本周五课混合',
-    kp: ['负数的意义', '数轴与比大小', '数轴上的距离', '总数、最大值、最小值', '平均数'],
-    from: [1, 2, 3, 4, 5], count: 12, minutes: 20, templates: []
-  });
-  C.lessons.push({
-    day: 7, kind: 'flex', title: '机动日：错题清零',
-    kp: ['到期错题', '最薄弱的知识点'], count: 8, templates: []
-  });
-
+  /* 原来的第 6 天（周测）和第 7 天（机动日）已改成首页上的"周测"和每天的"回放与错题"，不再单独占一天。
+   * 孩子平板里 done[6]、done[7] 的旧记录保留，不影响使用。 */
   C.weeks = C.weeks || [];
-  C.weeks.push({ n: 1, title: '第 1 周', sub: '负数与数轴 · 总数、最大值、最小值、平均数', days: [1, 2, 3, 4, 5, 6, 7] });
+  C.weeks.push({ n: 1, title: '第 1 周', sub: '负数与数轴 · 总数、最大值、最小值、平均数', days: [1, 2, 3, 4, 5] });
 })(typeof window !== 'undefined' ? window : globalThis);
